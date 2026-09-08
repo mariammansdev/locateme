@@ -110,7 +110,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   }, [loaderData]);
 
   return (
-    <div className="space-y-20 px-10 md:px-20 py-20">
+    <div className="space-y-20  md:px-20 py-20">
       <div className="flex flex-col md:flex-row justify-center items-center">
         <div>
           <h1>

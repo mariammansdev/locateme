@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import CountryClock from "~/components/CountryClock";
 import { getCountriesCache } from "~/utils/countryCache";
@@ -27,6 +28,35 @@ export async function clientLoader({ params }: Route.LoaderArgs) {
 
 const formatNumber = (value: number) =>
   new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(value);
+
+type WeatherResponse = {
+  current?: {
+    temperature_2m?: number;
+  };
+  current_units?: {
+    temperature_2m?: string;
+  };
+};
+
+async function fetchCurrentTemperature(
+  coordinates: [number, number],
+): Promise<WeatherResponse> {
+  const params = new URLSearchParams({
+    latitude: String(coordinates[0]),
+    longitude: String(coordinates[1]),
+    current: "temperature_2m",
+    timezone: "auto",
+  });
+  const response = await fetch(
+    `https://api.open-meteo.com/v1/forecast?${params.toString()}`,
+  );
+
+  if (!response.ok) {
+    throw new Error("Unable to load the current temperature.");
+  }
+
+  return response.json();
+}
 
 const Country = ({ loaderData }: Route.ComponentProps) => {
   const countryData = loaderData?.[0];
@@ -75,6 +105,13 @@ const Country = ({ loaderData }: Route.ComponentProps) => {
     gini: countryData.gini,
     latlng: countryLatLng,
   };
+
+  const temperatureQuery = useQuery({
+    queryKey: ["country-temperature", country.latlng],
+    queryFn: () => fetchCurrentTemperature(country.latlng as [number, number]),
+    enabled: Boolean(country.latlng),
+    staleTime: 5 * 60 * 1000,
+  });
 
   const densityValue = Number(country.populationDensity);
   const densityPointer =
@@ -482,17 +519,11 @@ const Country = ({ loaderData }: Route.ComponentProps) => {
               </div>
             )}
             {country.alpha3Code && (
-              <div className="text-sm flex justify-between px-4 border-b border-gray-500">
+              <div className="text-sm flex justify-between px-4 ">
                 <p>Alpha-3 Code</p>
                 <p>{country.alpha3Code}</p>
               </div>
             )}
-            <div className="text-sm flex justify-between px-4">
-              <p>Calling Codes</p>
-              <p>
-                {countryList(country.callingCodes.map((c: any) => `+${c}`))}
-              </p>
-            </div>
           </div>
 
           {/* </div> */}
@@ -722,6 +753,24 @@ const Country = ({ loaderData }: Route.ComponentProps) => {
               <FaLanguage color="blue" size="2rem" />
             </div>
             <p className="text-lg">Temperature</p>
+          </div>
+          <div className="mt-4 px-2">
+            {temperatureQuery.isLoading ? (
+              <p className="text-sm text-slate-400">Loading temperature...</p>
+            ) : temperatureQuery.isError ? (
+              <p className="text-sm text-rose-300">Temperature unavailable.</p>
+            ) : temperatureQuery.data?.current?.temperature_2m != null ? (
+              <p className="text-3xl font-semibold">
+                {temperatureQuery.data.current.temperature_2m}
+                <span className="ml-1 text-lg text-slate-300">
+                  {temperatureQuery.data.current_units?.temperature_2m ?? "°C"}
+                </span>
+              </p>
+            ) : (
+              <p className="text-sm text-slate-400">
+                Temperature unavailable.
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -6,6 +6,8 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import type { Route } from "./+types/root";
 import Navbar from "./components/navbar";
@@ -44,14 +46,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const [queryClient] = useState(() => new QueryClient());
+
   return (
-    <div className="flex flex-col min-h-screen px-4 md:px-10">
-      <Navbar />
-      <main className="flex-1 pt-40">
-        <Outlet />
-      </main>
-      <Footer />
-    </div>
+    <QueryClientProvider client={queryClient}>
+      <div className="flex flex-col min-h-screen px-1 md:px-2">
+        <Navbar />
+        <main className="flex-1 pt-40">
+          <Outlet />
+        </main>
+        <Footer />
+      </div>
+    </QueryClientProvider>
   );
 }
 
