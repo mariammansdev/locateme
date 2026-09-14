@@ -17,3 +17,69 @@ body {
     color-scheme: dark;
   }
 }
+
+.xbox__image {
+  width: 100%;
+}
+
+.xbox__image.is-visible {
+  animation: xbox-image-reveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.xbox__content {
+  opacity: 0;
+}
+
+.xbox__content.is-visible {
+  animation: xbox-content-reveal 2s ease-out 0.9s forwards;
+}
+
+.btn {
+  @apply h-[6rem] w-[25rem] text-3xl cursor-pointer bg-blue-600 text-white font-semibold py-2 px-4 rounded-full hover:bg-blue-700 transition-colors duration-300;
+}
+
+@keyframes xbox-image-reveal {
+  from {
+    width: 100%;
+    padding: 0
+  }
+
+  to {
+    width: 50%;
+    padding: 2rem
+  }
+}
+
+@keyframes xbox-content-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .xbox__image.is-visible {
+    animation-name: xbox-image-reveal-mobile;
+  }
+
+  .xbox__content {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@keyframes xbox-image-reveal-mobile {
+  from {
+    height: 100%;
+  }
+
+  to {
+    height: 50%;
+  }
+}
+

@@ -2,7 +2,11 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import CountryClock from "~/components/CountryClock";
-import { getCountriesCache } from "~/utils/countryCache";
+import {
+  getCountriesCache,
+  getNameFromCioc,
+  isExcludedCountryName,
+} from "~/utils/countryCache";
 import type { Route } from "./+types/country";
 import { FaLanguage, FaMapMarkerAlt, FaMoneyBill } from "react-icons/fa";
 import {
@@ -19,6 +23,10 @@ import { BsCurrencyDollar } from "react-icons/bs";
 const LocateMap = lazy(() => import("~/components/LocateMap"));
 
 export async function clientLoader({ params }: Route.LoaderArgs) {
+  if (isExcludedCountryName(params.countryName)) {
+    return [];
+  }
+
   const response = await fetch(
     `https://countries.dev/countries/name/${encodeURIComponent(params.countryName)}`,
   );
@@ -121,22 +129,6 @@ const Country = ({ loaderData }: Route.ComponentProps) => {
   const densityLabel =
     densityValue <= 50 ? "Low" : densityValue <= 250 ? "Medium" : "High";
 
-  const getNameFromCioc = (codes: string[]) => {
-    const allCountries = getCountriesCache();
-
-    const borderCountries = codes
-      .map((code) =>
-        allCountries.find(
-          (country: any) =>
-            country?.cioc === code || country?.alpha3Code === code,
-        ),
-      )
-      .filter((country): country is { name: string } =>
-        Boolean(country && country.name),
-      );
-
-    return borderCountries;
-  };
 
   const countryList = (items: any[]) =>
     items.length ? items.join(", ") : "N/A";
@@ -359,14 +351,13 @@ const Country = ({ loaderData }: Route.ComponentProps) => {
                   {formatNumber(country.area)} km²
                 </p>
               </div>
-              <div className=" pr-4">
+              {country.populationDensity && <div className=" pr-4">
                 <p className="text-sm text-slate-400">Population Density</p>
                 <p className="mt-2 text-xl font-semibold">
-                  {country.populationDensity
-                    ? `${formatNumber(country.populationDensity)} / km²`
-                    : "N/A"}
+                 `${formatNumber(country.populationDensity)} / km²`
+                 
                 </p>
-              </div>
+              </div>}
               {/* <div className="rounded-3xl bg-slate-950/60 p-4">
                 <p className="text-sm text-slate-400">Demonym</p>
                 <p className="mt-2 text-xl font-semibold">{country.demonym || "N/A"}</p>

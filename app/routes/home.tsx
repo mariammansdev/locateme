@@ -1,12 +1,7 @@
 import type { Route } from "./+types/home";
 import { useMemo } from "react";
 import { Link } from "react-router";
-import {
-  FaArrowRight,
-  FaGlobeAmericas,
-  FaGlobe,
-  FaBolt,
-} from "react-icons/fa";
+import { FaArrowRight, FaGlobeAmericas, FaGlobe, FaBolt } from "react-icons/fa";
 import {
   FaEarthAfrica,
   FaEarthAsia,
@@ -21,7 +16,8 @@ import euoropeImg from "../assets/europe.png";
 import northAmericaImg from "../assets/northamerica.png";
 import africaImg from "../assets/africa.png";
 import CountriesDashboard from "~/components/CountriesDashboard";
-import { saveCountriesCache } from "~/utils/countryCache";
+import { enrichCountries, saveCountriesCache } from "~/utils/countryCache";
+import XBOX from "~/components/XBOX";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -33,7 +29,8 @@ export function meta({}: Route.MetaArgs) {
 export async function clientLoader() {
   const response = await fetch("https://countries.dev/countries");
   const data = await response.json();
-  return saveCountriesCache(data);
+  const countries = Array.isArray(data) ? await enrichCountries(data) : [];
+  return saveCountriesCache(countries);
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
@@ -100,7 +97,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         },
       ]
     : [];
-    
+
   const isRealTime = true;
 
   const featuredCountries = useMemo(() => {
@@ -110,8 +107,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   }, [loaderData]);
 
   return (
-    <div className="space-y-20  md:px-20 py-20">
-      <div className="flex flex-col md:flex-row justify-center items-center">
+    <div className="md:px-20 ">
+      <div className="flex flex-col md:flex-row justify-center items-center max-h-[75rem]">
         <div>
           <h1>
             <span>Explore Countries with</span>
@@ -140,8 +137,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </div>
         </div>
         <div>
-          <div className="relative inline-block">
-            <img src={earthImg} alt="Country" className="relative z-0" />
+          <div className="relative inline-block m-0">
+            <img src={earthImg} alt="Country" className="relative z-0 " />
 
             <div className="absolute top-1/4 right-0 -translate-x-1/3 w-52 bg-slate-900/90 text-white rounded-3xl py-4 px-5 shadow-2xl border border-white/10 backdrop-blur-md z-5">
               <div className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.18em] text-sky-200">
@@ -176,10 +173,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </div>
 
       <CountriesDashboard filteredCountries={loaderData} />
-      <Regions regions={regions} />
-      <FeaturedCountries featuredCountries={featuredCountries} />
+      {/* <Regions regions={regions} /> */}
+      <p className="text-8xl text-slate-500">🧠 Test Your Knowledge!</p>
+      <XBOX featuredCountry = {featuredCountries[0]} />
+      {/* <FeaturedCountries featuredCountries={featuredCountries} /> */}
     </div>
   );
 }
-
-
