@@ -38,6 +38,44 @@ body {
   @apply h-[6rem] w-[25rem] text-3xl cursor-pointer bg-blue-600 text-white font-semibold py-2 px-4 rounded-full hover:bg-blue-700 transition-colors duration-300;
 }
 
+.news-marquee {
+  overflow: hidden;
+  width: 100%;
+}
+
+.news-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: news-marquee-scroll 140s linear infinite;
+}
+
+.news-marquee__track:hover {
+  animation-play-state: paused;
+}
+
+.news-marquee__group {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 1rem;
+  margin-right: 1rem;
+}
+
+@keyframes news-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-50% - 0.5rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-marquee__track {
+    animation: none;
+  }
+}
+
 @keyframes xbox-image-reveal {
   from {
     width: 100%;

@@ -62,3 +62,36 @@ export function getUniqueCurrenciesCount(data: any[]) {
     });
     return currencySet.size;
 }
+
+export const formatNumber = (value: number) =>
+  new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(value);
+
+type WeatherResponse = {
+  current?: {
+    temperature_2m?: number;
+  };
+  current_units?: {
+    temperature_2m?: string;
+  };
+};
+
+export async function fetchCurrentTemperature(
+  coordinates: [number, number],
+): Promise<WeatherResponse> {
+  const params = new URLSearchParams({
+    latitude: String(coordinates[0]),
+    longitude: String(coordinates[1]),
+    current: "temperature_2m",
+    timezone: "auto",
+  });
+  const response = await fetch(
+    `https://api.open-meteo.com/v1/forecast?${params.toString()}`,
+  );
+
+  if (!response.ok) {
+    throw new Error("Unable to load the current temperature.");
+  }
+
+  return response.json();
+}
+

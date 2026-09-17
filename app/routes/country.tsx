@@ -19,7 +19,8 @@ import {
   FaChevronRight,
 } from "react-icons/fa6";
 import { BsCurrencyDollar } from "react-icons/bs";
-
+import { formatNumber, fetchCurrentTemperature } from "~/utils/stats";
+import News from "~/components/News";
 const LocateMap = lazy(() => import("~/components/LocateMap"));
 
 export async function clientLoader({ params }: Route.LoaderArgs) {
@@ -34,37 +35,7 @@ export async function clientLoader({ params }: Route.LoaderArgs) {
   return data;
 }
 
-const formatNumber = (value: number) =>
-  new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(value);
 
-type WeatherResponse = {
-  current?: {
-    temperature_2m?: number;
-  };
-  current_units?: {
-    temperature_2m?: string;
-  };
-};
-
-async function fetchCurrentTemperature(
-  coordinates: [number, number],
-): Promise<WeatherResponse> {
-  const params = new URLSearchParams({
-    latitude: String(coordinates[0]),
-    longitude: String(coordinates[1]),
-    current: "temperature_2m",
-    timezone: "auto",
-  });
-  const response = await fetch(
-    `https://api.open-meteo.com/v1/forecast?${params.toString()}`,
-  );
-
-  if (!response.ok) {
-    throw new Error("Unable to load the current temperature.");
-  }
-
-  return response.json();
-}
 
 const Country = ({ loaderData }: Route.ComponentProps) => {
   const countryData = loaderData?.[0];
@@ -121,6 +92,26 @@ const Country = ({ loaderData }: Route.ComponentProps) => {
     staleTime: 5 * 60 * 1000,
   });
 
+  const countryNews = useQuery({
+    queryKey: ["country-news", country.name],
+    queryFn: async () => {
+      const newsApiKey = import.meta.env.VITE_NEWS_API_KEY;
+      if (!newsApiKey) {
+        throw new Error("VITE_NEWS_API_KEY is not configured");
+      }
+
+      const response = await fetch(
+        `https://newsapi.org/v2/everything?q=${encodeURIComponent(country.name)}&sortBy=publishedAt&language=en&apiKey=${newsApiKey}`,
+      );
+      if (!response.ok) {
+        throw new Error("Failed to fetch news articles");
+      }
+      const data = await response.json();
+      return data.articles || [];
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
   const densityValue = Number(country.populationDensity);
   const densityPointer =
     Number.isFinite(densityValue) && densityValue > 0
@@ -145,6 +136,8 @@ const Country = ({ loaderData }: Route.ComponentProps) => {
   const [targetCurrency, setTargetCurrency] = useState("USD");
   const [isLoadingRates, setIsLoadingRates] = useState(false);
   const [rateError, setRateError] = useState("");
+
+  const newsArticles = countryNews.data ?? [];
 
   useEffect(() => {
     if (!isCurrencyModalOpen || !baseCurrencyCode) {
@@ -766,9 +759,21 @@ const Country = ({ loaderData }: Route.ComponentProps) => {
         </div>
       </div>
       {/* ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// */}
-      {/* Detailed country information */}
-      <div className="grid gap-4 lg:grid-cols-2">
-      
+      {/* Detailed country information, News */}
+      <div className="rounded-xl border border-blue-950 bg-[#0B0E14]/80 p-6 text-white shadow-lg">
+        <div className="mb-5 flex items-end justify-between gap-4">
+          <div>
+            <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+              Latest headlines
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold">News from {country.name}</h2>
+          </div>
+          {countryNews.isFetching && (
+            <span className="text-sm text-slate-400">Updating...</span>
+          )}
+        </div>
+
+          <News countryNews={countryNews} newsArticles={newsArticles} />
       </div>
     </div>
   );

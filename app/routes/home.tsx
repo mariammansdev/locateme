@@ -18,6 +18,8 @@ import africaImg from "../assets/africa.png";
 import CountriesDashboard from "~/components/CountriesDashboard";
 import { enrichCountries, saveCountriesCache } from "~/utils/countryCache";
 import XBOX from "~/components/XBOX";
+import News from "~/components/News";
+import { useQuery } from "@tanstack/react-query";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -106,6 +108,26 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     return shuffled.slice(0, 4);
   }, [loaderData]);
 
+  const countryNews = useQuery({
+      queryKey: ["country-news", featuredCountries[0]?.name],
+      queryFn: async () => {
+        const newsApiKey = import.meta.env.VITE_NEWS_API_KEY;
+        if (!newsApiKey) {
+          throw new Error("VITE_NEWS_API_KEY is not configured");
+        }
+  
+        const response = await fetch(
+`         https://newsapi.org/v2/everything?q=country&apiKey=${newsApiKey}`        );
+        if (!response.ok) {
+          throw new Error("Failed to fetch news articles");
+        }
+        const data = await response.json();
+        return data.articles || [];
+      },
+      staleTime: 5 * 60 * 1000,
+    });
+  const newsArticles = countryNews.data ?? [];
+
   return (
     <div className="md:px-20 ">
       <div className="flex flex-col md:flex-row justify-center items-center max-h-[75rem]">
@@ -174,8 +196,22 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <CountriesDashboard filteredCountries={loaderData} />
       {/* <Regions regions={regions} /> */}
-      <p className="text-8xl text-slate-500">🧠 Test Your Knowledge!</p>
+      <p className="text-7xl text-slate-500">🧠 Test Your Knowledge!</p>
       <XBOX featuredCountry = {featuredCountries[0]} />
+      <div className="rounded-xl border border-blue-950 bg-[#0B0E14]/80 p-6 text-white shadow-lg">
+          <div className="mb-5 flex items-end justify-between gap-4">
+            <div>
+            <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+              Latest headlines
+            </p>
+          </div>
+          {countryNews.isFetching && (
+            <span className="text-sm text-slate-400">Updating...</span>
+          )}
+        </div>
+        <News countryNews={countryNews} newsArticles={newsArticles} />
+
+      </div>
       {/* <FeaturedCountries featuredCountries={featuredCountries} /> */}
     </div>
   );
