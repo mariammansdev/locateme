@@ -21,6 +21,7 @@ import {
 import { BsCurrencyDollar } from "react-icons/bs";
 import { formatNumber, fetchCurrentTemperature } from "~/utils/stats";
 import News from "~/components/News";
+import WeatherCard from "~/components/WeatherCard";
 const LocateMap = lazy(() => import("~/components/LocateMap"));
 
 export async function clientLoader({ params }: Route.LoaderArgs) {
@@ -103,6 +104,7 @@ const Country = ({ loaderData }: Route.ComponentProps) => {
       const response = await fetch(
         `https://newsapi.org/v2/everything?q=${encodeURIComponent(country.name)}&sortBy=publishedAt&language=en&apiKey=${newsApiKey}`,
       );
+
       if (!response.ok) {
         throw new Error("Failed to fetch news articles");
       }
@@ -359,7 +361,9 @@ const Country = ({ loaderData }: Route.ComponentProps) => {
           </section>
         </div>
 
-        <aside className="rounded-3xl grid items-center justify-center bg-[#0B0E14]/80 border border-blue-950 p-6 text-white shadow-lg">
+  
+        <aside className="rounded-3xl grid items-center justify-center bg-[#0B0E14]/80 border border-blue-950 p-6 text-white shadow-lg"> 
+         < WeatherCard />
           <CountryClock
             country={country.capital}
             timezone={`${country.region}/${country.capital}`}
@@ -445,6 +449,7 @@ const Country = ({ loaderData }: Route.ComponentProps) => {
             {country.capital || "N/A"}
           </p>
         </div>
+        
 
         {/* <div className="flex flex-col gap-2 rounded-3xl bg-slate-950/60 p-2">
           <div className="flex items-center gap-4">
@@ -731,32 +736,7 @@ const Country = ({ loaderData }: Route.ComponentProps) => {
             </div>
         </div>
 
-        <div className="rounded-xl flex-1 bg-[#0B0E14]/80 border border-blue-950 p-6 text-white shadow-lg min-h-[11rem]">
-          <div className="flex gap-2">
-            <div className=" p-2 py-4">
-              <FaLanguage color="blue" size="2rem" />
-            </div>
-            <p className="text-lg">Temperature</p>
-          </div>
-          <div className="mt-4 px-2">
-            {temperatureQuery.isLoading ? (
-              <p className="text-sm text-slate-400">Loading temperature...</p>
-            ) : temperatureQuery.isError ? (
-              <p className="text-sm text-rose-300">Temperature unavailable.</p>
-            ) : temperatureQuery.data?.current?.temperature_2m != null ? (
-              <p className="text-3xl font-semibold">
-                {temperatureQuery.data.current.temperature_2m}
-                <span className="ml-1 text-lg text-slate-300">
-                  {temperatureQuery.data.current_units?.temperature_2m ?? "°C"}
-                </span>
-              </p>
-            ) : (
-              <p className="text-sm text-slate-400">
-                Temperature unavailable.
-              </p>
-            )}
-          </div>
-        </div>
+        
       </div>
       {/* ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// */}
       {/* Detailed country information, News */}

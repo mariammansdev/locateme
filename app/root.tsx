@@ -60,7 +60,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <div className="flex flex-col min-h-screen px-1 md:px-2">
         <Navbar />
-        <main className="flex-1 px-10 pt-40 border border-amber-50">
+        <main className="flex-1 px-10 pt-4">
           <Outlet />
         </main>
         <Footer />

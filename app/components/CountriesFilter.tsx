@@ -6,7 +6,7 @@ type Props = {
   handleRegion: (value: string) => void;
 };
 const CountriesFilter = ({search, handleSearch, region, handleRegion}: Props) => {
-   return <div className="mb-4 flex flex-col gap-4 rounded-xl bg-[#0B0E14] backdrop-blur-md bg-opacity-60 text-white shadow-lg border border-blue-950 p-4 md:flex-row md:items-center md:justify-between">
+    return <div className="mb-4 flex flex-row gap-4 rounded-xl bg-[#0B0E14]/65 backdrop-blur-md text-white shadow-lg border border-blue-950 p-4 md:flex-row md:items-center ">
         <input
             type="text"
             value={search}

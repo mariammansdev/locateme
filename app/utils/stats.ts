@@ -81,8 +81,8 @@ export async function fetchCurrentTemperature(
   const params = new URLSearchParams({
     latitude: String(coordinates[0]),
     longitude: String(coordinates[1]),
-    current: "temperature_2m",
-    timezone: "auto",
+    current: "temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,precipitation,weather_code,is_day",
+    timezone: "auto"
   });
   const response = await fetch(
     `https://api.open-meteo.com/v1/forecast?${params.toString()}`,

@@ -20,6 +20,7 @@ import { enrichCountries, saveCountriesCache } from "~/utils/countryCache";
 import XBOX from "~/components/XBOX";
 import News from "~/components/News";
 import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -109,7 +110,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   }, [loaderData]);
 
   const countryNews = useQuery({
-      queryKey: ["country-news", featuredCountries[0]?.name],
+      queryKey: ["random-news"],
       queryFn: async () => {
         const newsApiKey = import.meta.env.VITE_NEWS_API_KEY;
         if (!newsApiKey) {
@@ -123,10 +124,32 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         }
         const data = await response.json();
         return data.articles || [];
-      },
-      staleTime: 5 * 60 * 1000,
+      }
     });
   const newsArticles = countryNews.data ?? [];
+
+  //TODO: Implement a query to fetch random meals for a specific country using the Zyla Labs API. The following code is commented out and needs to be completed with the appropriate API key and endpoint.
+//   const countryMeals = useQuery({
+//     queryKey: ["random-meals"],
+//     queryFn: async () => {
+//     const response = await axios.get(
+//       "https://zylalabs.com/api/5308/traditional+food+explorer+api/6860/national+dishes+by+country",
+//       {
+//         params: {
+//           Country: "Egypt",
+//         },
+//         headers: {
+//           // Authorization: `Bearer ${apiKey}`,
+//         },
+//       }
+//     );
+
+// console.log(response.data);
+//       const data = await response.json();
+//       return data.meals || [];
+//     }
+//   });
+//   const mealData = countryMeals.data ?? [];
 
   return (
     <div className="md:px-20 ">
@@ -153,7 +176,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               className="bg-gradient-to-r from-green-300 to-blue-500 p-[2px] rounded-xl inline-block no-underline"
             >
               <span className="bg-black px-6 py-2 rounded-xl text-white text-lg font-semibold inline-flex items-center gap-2 hover:bg-opacity-80">
-                Learn More
+                more about my area!
               </span>
             </Link>
           </div>
@@ -210,6 +233,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           )}
         </div>
         <News countryNews={countryNews} newsArticles={newsArticles} />
+
+        {/* <News countryNews={countryNews} newsArticles={newsArticles} /> */}
 
       </div>
       {/* <FeaturedCountries featuredCountries={featuredCountries} /> */}

@@ -38,6 +38,82 @@ body {
   @apply h-[6rem] w-[25rem] text-3xl cursor-pointer bg-blue-600 text-white font-semibold py-2 px-4 rounded-full hover:bg-blue-700 transition-colors duration-300;
 }
 
+.weather-widget .cardm {
+  @apply relative flex items-center justify-center overflow-visible;
+}
+
+.weather-widget .card {
+  @apply relative z-[2] h-[130px] w-[250px] rounded-[25px] bg-[whitesmoke] text-black;
+}
+
+.weather-widget .weather {
+  @apply  m-4;
+}
+
+.weather-widget .main {
+  @apply relative -top-[3em] left-[4.3em] text-[2em];
+}
+
+.weather-widget .mainsub {
+  @apply relative -top-[10.2em] left-[14em] text-[0.6em];
+}
+
+.weather-widget .card2 {
+  @apply absolute left-1/2 -top-3 z-[1] box-border flex h-[130px] w-[250px] -translate-x-1/2 flex-col gap-3 overflow-hidden rounded-[25px] bg-white px-3 pt-[138px] pb-[36px] transition-[height] duration-[400ms] ease-in-out;
+}
+
+.weather-widget .card:hover {
+@apply bg-[#FFE87C] cursor-pointer;
+}
+
+.weather-widget .cardm:has(.card:hover, .card2:hover) .card2 {
+  @apply h-[300px];
+}
+
+.weather-widget .upper {
+  @apply grid grid-cols-2 gap-x-3 gap-y-2 text-center text-black;
+}
+
+.weather-widget .humiditytext {
+  @apply text-[0.65em] leading-tight;
+}
+
+.weather-widget .airtext {
+  @apply text-[0.65em] leading-tight;
+}
+
+.weather-widget .lower {
+  @apply grid grid-cols-3 gap-2 text-center text-black;
+}
+
+.weather-widget .aqi {
+  @apply flex flex-col items-center justify-center gap-1 text-[0.65em] leading-tight;
+}
+
+.weather-widget .realfeel {
+  @apply flex flex-col items-center justify-center gap-1;
+}
+
+.weather-widget .realfeeltext,
+.weather-widget .pressuretext {
+  @apply text-[0.65em] leading-tight;
+}
+
+.weather-widget .humidity,
+.weather-widget .air,
+.weather-widget .pressure {
+  @apply flex flex-col items-center justify-center gap-1;
+}
+
+.weather-widget .humidity,
+.weather-widget .air {
+  flex-direction: column-reverse;
+}
+
+.weather-widget .card3 {
+  @apply absolute bottom-0 left-0 flex h-[30px] w-full flex-row items-center justify-center rounded-b-[25px] bg-[#32CD32] text-[1.1em];
+}
+
 .news-marquee {
   overflow: hidden;
   width: 100%;
@@ -46,7 +122,7 @@ body {
 .news-marquee__track {
   display: flex;
   width: max-content;
-  animation: news-marquee-scroll 140s linear infinite;
+  animation: news-marquee-scroll 200s linear infinite;
 }
 
 .news-marquee__track:hover {
@@ -120,4 +196,3 @@ body {
     height: 50%;
   }
 }
-
