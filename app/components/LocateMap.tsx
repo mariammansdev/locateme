@@ -1,6 +1,20 @@
 import { useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer, Popup } from "react-leaflet";
+import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerIconRetina from "leaflet/dist/images/marker-icon-2x.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+const countryMarkerIcon = new L.Icon({
+  iconUrl: markerIcon,
+  iconRetinaUrl: markerIconRetina,
+  shadowUrl: markerShadow,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
+});
 
 type CountryMarker = {
   name: string;
@@ -66,7 +80,11 @@ const LocateMap = ({ countries, zoom }: LocateMapProps) => {
         if (!latlng) return null;
 
         return (
-          <Marker key={country.name} position={[latlng[0], latlng[1]]}>
+          <Marker
+            key={country.name}
+            position={[latlng[0], latlng[1]]}
+            icon={countryMarkerIcon}
+          >
             <Popup>
               <strong>{country.name}</strong>
               <br />
